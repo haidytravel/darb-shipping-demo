@@ -750,7 +750,7 @@ var HERO = {
     function b64blob(txt, type) { var bin = atob(txt.trim()), a = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return URL.createObjectURL(new Blob([a], { type: type })); }
     /* الفيديو والبوستر متخزنين كنص base64 في ملفات جنب الصفحة */
     fetch("poster.b64").then(function (r) { return r.text(); }).then(function (t) { vid.setAttribute("poster", b64blob(t, "image/jpeg")); }).catch(function () {});
-    fetch("hero.b64").then(function (r) { return r.text(); }).then(function (t) {
+    Promise.all(["hero1.b64", "hero2.b64"].map(function (u) { return fetch(u).then(function (r) { return r.text(); }); })).then(function (parts) { var t = parts.map(function (x) { return x.trim(); }).join("");
       vid.setAttribute("src", b64blob(t, "video/mp4"));
       var play = vid.play();
       if (play && play.catch) play.catch(function () {});
