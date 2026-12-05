@@ -745,12 +745,16 @@ var HERO = {
     if (!vid) return;
     if (reduce.matches || !HERO.video) { vid.style.display = "none"; return; }
     vid.style.display = "";
-    if (HERO.poster) vid.setAttribute("poster", asset(HERO.poster));
     if (vid.getAttribute("data-cut") === HERO.video) return;
     vid.setAttribute("data-cut", HERO.video);
-    vid.setAttribute("src", asset(HERO.video));
-    var play = vid.play();
-    if (play && play.catch) play.catch(function () {});
+    function b64blob(txt, type) { var bin = atob(txt.trim()), a = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return URL.createObjectURL(new Blob([a], { type: type })); }
+    /* الفيديو والبوستر متخزنين كنص base64 في ملفات جنب الصفحة */
+    fetch("poster.b64").then(function (r) { return r.text(); }).then(function (t) { vid.setAttribute("poster", b64blob(t, "image/jpeg")); }).catch(function () {});
+    fetch("hero.b64").then(function (r) { return r.text(); }).then(function (t) {
+      vid.setAttribute("src", b64blob(t, "video/mp4"));
+      var play = vid.play();
+      if (play && play.catch) play.catch(function () {});
+    }).catch(function () { vid.style.display = "none"; });
   }
   if (vid) {
     vid.addEventListener("error", function () { vid.style.display = "none"; });
